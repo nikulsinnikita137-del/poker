@@ -12,6 +12,7 @@ import java.util.Set;
 import ru.vsu.poker.bot.Bot;
 import ru.vsu.poker.bot.CallingStationBot;
 import ru.vsu.poker.bot.RandomBot;
+import ru.vsu.poker.bot.ThresholdBot;
 import ru.vsu.poker.game.Blinds;
 import ru.vsu.poker.game.Player;
 import ru.vsu.poker.game.Position;
@@ -23,7 +24,8 @@ import ru.vsu.poker.sim.GameRunner;
  * на месте 0 сидит человек.
  *
  * <p>Ключи: {@code --seed N} (зерно, по умолчанию 42), {@code --hands N} (число раздач, по умолчанию 5),
- * {@code --players N} (от 2 до 9, по умолчанию 4), {@code --stack N} (стартовый стек, по умолчанию 1000),
+ * {@code --players N} (от 2 до 9, по умолчанию 4), {@code --stack N} (стартовый стек, по умолчанию 1000), {@code --bots random|threshold}
+ * (какие боты играют, по умолчанию random),
  * {@code --human}, {@code --help}.
  */
 public final class ConsoleApp {
@@ -76,7 +78,7 @@ public final class ConsoleApp {
             if (human) {
                 bots.add(new HumanBot(reader, out));
             } else {
-                bots.add(seat % 2 == 0 ? new RandomBot(random) : new CallingStationBot());
+                bots.add(botFor(options.bots, seat, random));
             }
         }
 
@@ -108,20 +110,39 @@ public final class ConsoleApp {
         return 0;
     }
 
+    /**
+     * Выбирает бота для места. Набор {@code threshold}: осторожный, свободный, агрессивный и «колл-станция» по кругу.
+     * Набор {@code random}: случайные боты на чётных местах и «колл-станции» на нечётных.
+     */
+    private static Bot botFor(String kind, int seat, Random random) {
+        if (kind.equals("threshold")) {
+            return switch (seat % 4) {
+                case 0 -> ThresholdBot.tight();
+                case 1 -> ThresholdBot.loose();
+                case 2 -> ThresholdBot.aggressive();
+                default -> new CallingStationBot();
+            };
+        }
+        return seat % 2 == 0 ? new RandomBot(random) : new CallingStationBot();
+    }
+
     /** Разобранные ключи командной строки. */
     private static final class Options {
         static final String USAGE = """
-                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--human]
+                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--bots random|threshold] [--human]
                   --seed N      зерно генератора (одно зерно — одна и та же партия), по умолчанию 42
                   --hands N     сколько раздач сыграть, по умолчанию 5
                   --players N   число игроков от 2 до 9, по умолчанию 4
                   --stack N     стартовый стек, по умолчанию 1000
+                  --bots KIND   random — случайные боты и колл-станции (по умолчанию);
+                                threshold — боты с разными порогами входа в банк
                   --human       вы играете за место 0 (команды вводятся в консоли)""";
 
         long seed = 42;
         int hands = 5;
         int players = 4;
         int stack = 1000;
+        String bots = "random";
         boolean human;
         boolean help;
 
@@ -134,12 +155,23 @@ public final class ConsoleApp {
                     case "--players" -> o.players =
                             (int) bounded(args, ++i, "--players", Position.MIN_PLAYERS, NAMES.length);
                     case "--stack" -> o.stack = (int) bounded(args, ++i, "--stack", 1, 1_000_000);
+                    case "--bots" -> o.bots = kind(args, ++i);
                     case "--human" -> o.human = true;
                     case "--help", "-h" -> o.help = true;
                     default -> throw new IllegalArgumentException("неизвестный ключ: " + args[i]);
                 }
             }
             return o;
+        }
+
+        private static String kind(String[] args, int index) {
+            if (index >= args.length) {
+                throw new IllegalArgumentException("после --bots нужно random или threshold");
+            }
+            if (!args[index].equals("random") && !args[index].equals("threshold")) {
+                throw new IllegalArgumentException("--bots: «" + args[index] + "», нужно random или threshold");
+            }
+            return args[index];
         }
 
         private static long number(String[] args, int index, String key) {
