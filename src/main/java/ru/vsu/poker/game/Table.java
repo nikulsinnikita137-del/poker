@@ -241,6 +241,31 @@ public final class Table {
         return layout.get(index);
     }
 
+    /**
+     * Снимок стола глазами игрока: только то, что ему можно знать. Именно его получает бот.
+     *
+     * @param player игрок раздачи
+     * @return неизменяемый снимок
+     * @throws IllegalStateException    если раздача не идёт
+     * @throws IllegalArgumentException если игрок не участвует в раздаче
+     */
+    public PlayerView viewOf(Player player) {
+        requireHandInProgress();
+        int index = inHandFromButton.indexOf(player);
+        if (index < 0) {
+            throw new IllegalArgumentException("Игрок не участвует в раздаче: " + player);
+        }
+        List<PlayerView.Opponent> opponents = new ArrayList<>();
+        for (int i = 1; i < inHandFromButton.size(); i++) {
+            Player other = inHandFromButton.get((index + i) % inHandFromButton.size());
+            opponents.add(new PlayerView.Opponent(other.seat(), other.name(), positionOf(other), other.stack(),
+                    other.roundBet(), other.contributed(), other.isFolded(), other.isAllIn()));
+        }
+        return new PlayerView(player.seat(), player.name(), layout.get(index), player.holeCards(), community,
+                phase.name(), player.stack(), player.roundBet(), player.contributed(), round.currentBet(),
+                round.amountToCall(player), round.minRaiseTo(), pot(), blinds.bigBlind(), opponents);
+    }
+
     /** @return игроки (только для чтения), индекс равен месту */
     public List<Player> players() {
         return players;

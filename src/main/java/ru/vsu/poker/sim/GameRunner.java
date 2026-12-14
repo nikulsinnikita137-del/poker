@@ -73,7 +73,7 @@ public final class GameRunner {
         for (int attempt = 1; ; attempt++) {
             Action action = !bot.isInteractive() && attempt > MAX_ATTEMPTS
                     ? safeAction(player)
-                    : bot.decide(table, player);
+                    : bot.decide(table.viewOf(player));
             try {
                 return table.act(action);
             } catch (IllegalActionException e) {

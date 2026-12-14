@@ -67,7 +67,7 @@ class HumanBotTest {
     @Test
     void asksAgainAfterBadInput() {
         Table t = startedTable();
-        Action action = bot("dance\nraise\nr 40\n").decide(t, t.currentPlayer());
+        Action action = bot("dance\nraise\nr 40\n").decide(t.viewOf(t.currentPlayer()));
         assertEquals(new Action.Raise(40), action);
         String text = buffer.toString();
         assertTrue(text.contains("Ваш ход"));
@@ -78,7 +78,7 @@ class HumanBotTest {
     @Test
     void helpPrintsHintAndAsksAgain() {
         Table t = startedTable();
-        Action action = bot("help\nc\n").decide(t, t.currentPlayer());
+        Action action = bot("help\nc\n").decide(t.viewOf(t.currentPlayer()));
         assertEquals(new Action.Call(), action);
         assertTrue(buffer.toString().contains("fold — сбросить"));
     }
@@ -86,7 +86,7 @@ class HumanBotTest {
     @Test
     void endOfInputIsReported() {
         Table t = startedTable();
-        assertThrows(IllegalStateException.class, () -> bot("").decide(t, t.currentPlayer()));
+        assertThrows(IllegalStateException.class, () -> bot("").decide(t.viewOf(t.currentPlayer())));
     }
 
     @Test

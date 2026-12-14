@@ -12,10 +12,10 @@
 | `card` | `Suit`, `Rank`, `Card`, `Deck` (тасуется переданным `Random`) |
 | `eval` | `HandCategory` (порядок старшинства), `HandValue` (сравнение), `HandEvaluator` (лучшие 5 из 7) |
 | `pot` | `SidePotCalculator` — основной и побочные банки, `Pot.split` — деление при ничьей |
-| `game` | `Player`, `Blinds`, `Position`, `Table` (кнопка, блайнды, раздача, ходы), `BettingRound` (правила ставок), `HandResolver` (вскрытие и выдача банков) |
+| `game` | `Player`, `Blinds`, `Position`, `Table` (кнопка, блайнды, раздача, ходы), `PlayerView` (снимок стола глазами игрока), `BettingRound` (правила ставок), `HandResolver` (вскрытие и выдача банков) |
 | `action` | `Action` (fold, check, call, raise, all-in), `IllegalActionException` |
 | `phase` | `HandPhase` и фазы `PreFlopPhase`, `FlopPhase`, `TurnPhase`, `RiverPhase`, `ShowdownPhase` — паттерн «Состояние» |
-| `bot` | `Bot`, `CallingStationBot`, `RandomBot` (общий `Random` с колодой) |
+| `bot` | `Bot` (принимает `PlayerView`), `CallingStationBot`, `RandomBot` (общий `Random` с колодой) |
 | `sim` | `GameRunner` — прогон раздач, ходы ботов, события слушателю |
 | `console` | `ConsoleApp` (точка входа), `EventFormatter` (журнал по-русски), `HumanBot` (ввод человека) |
 | `event` | `GameEvent` — события партии; механика их возвращает, а не печатает; `HandLog` — журнал событий |
@@ -43,6 +43,13 @@ All-in меньше полного повышения не открывает т
 - Журнал — массив событий: `PokerJson.eventsToJson(events)` и `PokerJson.eventsFromJson(text)`.
 - Любая ошибка формата (битый текст, неизвестный `type`, лишнее поле, недопустимая сумма) — `JsonFormatException`.
 - Одно зерно даёт один и тот же текст журнала, поэтому файлы можно сравнивать.
+
+## Что видит бот
+`Bot.decide(PlayerView view)` получает не стол и не игрока, а снимок `PlayerView`, который делает `Table.viewOf(player)`:
+свои карты, общие карты, круг торговли, свой стек и ставки, сколько доплатить, минимальное повышение, банк и список
+соперников (место, позиция, стек, ставки, сбросил ли карты, ва-банк). Карт соперников в снимке нет, а ссылок на `Table`
+и `Player` в нём нет вообще, поэтому бот не может подсмотреть их, даже если очень захочет: это проверяет тест
+`PlayerViewTest`. Снимок неизменяемый, после хода делается новый.
 
 ## Журнал и повтор партии
 `HandLog` — журнал событий; это `Consumer<GameEvent>`, его можно передать в `GameRunner` как слушатель.

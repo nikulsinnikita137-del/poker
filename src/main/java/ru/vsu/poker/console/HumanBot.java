@@ -9,8 +9,7 @@ import java.util.stream.Collectors;
 import ru.vsu.poker.action.Action;
 import ru.vsu.poker.bot.Bot;
 import ru.vsu.poker.card.Card;
-import ru.vsu.poker.game.Player;
-import ru.vsu.poker.game.Table;
+import ru.vsu.poker.game.PlayerView;
 
 /** Человек за консолью: показывает ситуацию, читает команду и превращает её в действие. */
 public final class HumanBot implements Bot {
@@ -27,19 +26,19 @@ public final class HumanBot implements Bot {
     }
 
     @Override
-    public Action decide(Table table, Player me) {
-        out.println("Ваш ход. Карты: " + cards(me.holeCards().stream().toList())
-                + " | стол: " + (table.community().isEmpty() ? "-" : cards(table.community()))
-                + " | банк: " + table.pot() + " | ваш стек: " + me.stack()
-                + " | уравнять: " + table.amountToCall(me)
-                + " | минимальное повышение до: " + table.minRaiseTo());
+    public Action decide(PlayerView view) {
+        out.println("Ваш ход. Карты: " + cards(view.holeCards())
+                + " | стол: " + (view.board().isEmpty() ? "-" : cards(view.board()))
+                + " | банк: " + view.pot() + " | ваш стек: " + view.stack()
+                + " | уравнять: " + view.amountToCall()
+                + " | минимальное повышение до: " + view.minRaiseTo());
         out.println("Команды: fold, check/call (c), raise N (r N), allin (a), help");
         while (true) {
             out.print("> ");
             out.flush();
             String line = readLine();
             try {
-                Action action = parse(line, table.amountToCall(me) == 0);
+                Action action = parse(line, view.canCheck());
                 if (action != null) {
                     return action;
                 }

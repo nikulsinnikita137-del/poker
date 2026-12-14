@@ -2,8 +2,7 @@ package ru.vsu.poker.bot;
 
 import java.util.Random;
 import ru.vsu.poker.action.Action;
-import ru.vsu.poker.game.Player;
-import ru.vsu.poker.game.Table;
+import ru.vsu.poker.game.PlayerView;
 
 /**
  * Бот со случайными решениями. Использует тот же {@link Random}, что и стол, поэтому вся партия
@@ -20,14 +19,14 @@ public final class RandomBot implements Bot {
     }
 
     @Override
-    public Action decide(Table table, Player me) {
+    public Action decide(PlayerView view) {
         int roll = random.nextInt(100);
-        boolean canRaise = table.minRaiseTo() - me.roundBet() <= me.stack();
-        if (table.amountToCall(me) == 0) {
+        boolean canRaise = view.canRaise();
+        if (view.canCheck()) {
             if (roll < 70 || (roll < 95 && !canRaise)) {
                 return new Action.Check();
             }
-            return roll < 95 ? new Action.Raise(table.minRaiseTo()) : new Action.AllIn();
+            return roll < 95 ? new Action.Raise(view.minRaiseTo()) : new Action.AllIn();
         }
         if (roll < 25) {
             return new Action.Fold();
@@ -35,6 +34,6 @@ public final class RandomBot implements Bot {
         if (roll < 80 || (roll < 95 && !canRaise)) {
             return new Action.Call();
         }
-        return roll < 95 ? new Action.Raise(table.minRaiseTo()) : new Action.AllIn();
+        return roll < 95 ? new Action.Raise(view.minRaiseTo()) : new Action.AllIn();
     }
 }

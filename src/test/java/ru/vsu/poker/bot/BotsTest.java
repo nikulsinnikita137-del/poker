@@ -24,10 +24,10 @@ class BotsTest {
     void callingStationCallsWhenFacingBetAndChecksOtherwise() {
         Table t = started();
         CallingStationBot bot = new CallingStationBot();
-        assertEquals(new Action.Call(), bot.decide(t, t.currentPlayer()));
+        assertEquals(new Action.Call(), bot.decide(t.viewOf(t.currentPlayer())));
         t.act(new Action.Call());
         t.act(new Action.Call());
-        assertEquals(new Action.Check(), bot.decide(t, t.currentPlayer()), "у большого блайнда нет ставки для уравнивания");
+        assertEquals(new Action.Check(), bot.decide(t.viewOf(t.currentPlayer())), "у большого блайнда нет ставки для уравнивания");
     }
 
     @Test
@@ -38,8 +38,8 @@ class BotsTest {
         RandomBot a = new RandomBot(new Random(5));
         RandomBot b = new RandomBot(new Random(5));
         for (int i = 0; i < 30; i++) {
-            first.add(a.decide(t, t.currentPlayer()));
-            second.add(b.decide(t, t.currentPlayer()));
+            first.add(a.decide(t.viewOf(t.currentPlayer())));
+            second.add(b.decide(t.viewOf(t.currentPlayer())));
         }
         assertEquals(first, second);
     }
@@ -49,7 +49,7 @@ class BotsTest {
         Table t = started();
         RandomBot bot = new RandomBot(new Random(3));
         long kinds = java.util.stream.IntStream.range(0, 200)
-                .mapToObj(i -> bot.decide(t, t.currentPlayer()).getClass())
+                .mapToObj(i -> bot.decide(t.viewOf(t.currentPlayer())).getClass())
                 .distinct().count();
         assertTrue(kinds >= 3);
     }

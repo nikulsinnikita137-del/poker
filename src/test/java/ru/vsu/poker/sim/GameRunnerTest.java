@@ -15,6 +15,7 @@ import ru.vsu.poker.bot.RandomBot;
 import ru.vsu.poker.event.GameEvent;
 import ru.vsu.poker.game.Blinds;
 import ru.vsu.poker.game.Player;
+import ru.vsu.poker.game.PlayerView;
 import ru.vsu.poker.game.Table;
 
 class GameRunnerTest {
@@ -40,7 +41,7 @@ class GameRunnerTest {
     /** Бот, который всегда идёт ва-банк. */
     private static final class AllInBot implements Bot {
         @Override
-        public Action decide(Table table, Player player) {
+        public Action decide(PlayerView view) {
             return new Action.AllIn();
         }
     }
@@ -57,11 +58,11 @@ class GameRunnerTest {
         }
 
         @Override
-        public Action decide(Table table, Player player) {
+        public Action decide(PlayerView view) {
             if (rejections < stopAfter) {
                 return new Action.Raise(1);
             }
-            return table.amountToCall(player) == 0 ? new Action.Check() : new Action.Call();
+            return view.canCheck() ? new Action.Check() : new Action.Call();
         }
 
         @Override
