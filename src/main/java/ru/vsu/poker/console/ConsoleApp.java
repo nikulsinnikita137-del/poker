@@ -27,6 +27,8 @@ import ru.vsu.poker.save.GameSnapshot;
 import ru.vsu.poker.save.SnapshotStore;
 import ru.vsu.poker.sim.CountingRandom;
 import ru.vsu.poker.sim.GameRunner;
+import ru.vsu.poker.sim.Simulation;
+import ru.vsu.poker.sim.Strategy;
 
 /**
  * Консольное приложение: прогон партии с журналом. Играют встроенные боты, а при ключе {@code --human}
@@ -36,6 +38,7 @@ import ru.vsu.poker.sim.GameRunner;
  * {@code --players N} (от 2 до 9, по умолчанию 4), {@code --stack N} (стартовый стек, по умолчанию 1000), {@code --bots random|threshold}
  * (какие боты играют, по умолчанию random),
  * {@code --save FILE} (сохранить партию после раздач), {@code --load FILE} (продолжить сохранённую партию),
+ * {@code --simulate N} (сыграть N независимых раздач и вывести статистику по стратегиям),
  * {@code --human}, {@code --help}.
  */
 public final class ConsoleApp {
@@ -75,6 +78,10 @@ public final class ConsoleApp {
         if (options.help) {
             out.println(Options.USAGE);
             return 0;
+        }
+
+        if (options.simulate > 0) {
+            return simulate(options, out);
         }
 
         Game game;
@@ -137,6 +144,59 @@ public final class ConsoleApp {
         return 0;
     }
 
+    /** Режим {@code --simulate}: независимые раздачи, в конце статистика. Журнал раздач не печатается. */
+    private static int simulate(Options options, PrintStream out) {
+        List<Strategy> lineup = lineup(options.bots, options.players);
+        Simulation simulation = new Simulation(lineup, BLINDS, options.stack, options.seed);
+        out.println("Симуляция: " + options.simulate + " раздач, игроков: " + options.players + ", стек: "
+                + options.stack + ", блайнды: " + BLINDS.smallBlind() + "/" + BLINDS.bigBlind()
+                + ", зерно: " + options.seed);
+        ReportFormatter.format(simulation.run(options.simulate)).forEach(out::println);
+        return 0;
+    }
+
+    /**
+     * Стратегии для симуляции, по одной на место. Повторяющиеся названия нумеруются («Случайный», «Случайный 2»),
+     * потому что в статистике каждая стратегия должна быть отдельной строкой.
+     */
+    private static List<Strategy> lineup(String kind, int seats) {
+        List<Strategy> result = new ArrayList<>();
+        java.util.Map<String, Integer> used = new java.util.HashMap<>();
+        for (int seat = 0; seat < seats; seat++) {
+            String base;
+            java.util.function.Function<Random, Bot> factory;
+            if (kind.equals("threshold")) {
+                switch (seat % 4) {
+                    case 0 -> {
+                        base = "Осторожный";
+                        factory = r -> ThresholdBot.tight();
+                    }
+                    case 1 -> {
+                        base = "Свободный";
+                        factory = r -> ThresholdBot.loose();
+                    }
+                    case 2 -> {
+                        base = "Агрессивный";
+                        factory = r -> ThresholdBot.aggressive();
+                    }
+                    default -> {
+                        base = "Колл-станция";
+                        factory = r -> new CallingStationBot();
+                    }
+                }
+            } else if (seat % 2 == 0) {
+                base = "Случайный";
+                factory = RandomBot::new;
+            } else {
+                base = "Колл-станция";
+                factory = r -> new CallingStationBot();
+            }
+            int number = used.merge(base, 1, Integer::sum);
+            result.add(new Strategy(number == 1 ? base : base + " " + number, factory));
+        }
+        return result;
+    }
+
     /** Партия: стол, единственный генератор случайных чисел, журнал и то, что нужно для сохранения. */
     private record Game(Table table, CountingRandom random, HandLog log, String bots,
                         List<Integer> startingStacks, boolean resumed) {
@@ -180,7 +240,7 @@ public final class ConsoleApp {
     /** Разобранные ключи командной строки. */
     private static final class Options {
         static final String USAGE = """
-                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--bots random|threshold] [--save FILE] [--load FILE] [--human]
+                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--bots random|threshold] [--save FILE] [--load FILE] [--simulate N] [--human]
                   --seed N      зерно генератора (одно зерно — одна и та же партия), по умолчанию 42
                   --hands N     сколько раздач сыграть, по умолчанию 5
                   --players N   число игроков от 2 до 9, по умолчанию 4
@@ -190,6 +250,9 @@ public final class ConsoleApp {
                   --save FILE   после раздач сохранить партию в файл (JSON)
                   --load FILE   продолжить партию из файла: игроки, стеки, зерно и боты берутся из него,
                                 поэтому --seed, --players, --stack и --bots с --load не указываются
+                  --simulate N  сыграть N независимых раздач и вывести статистику по стратегиям
+                                (доля выигранных банков, средний банк, частота вскрытия); с --hands, --save,
+                                --load и --human не сочетается
                   --human       вы играете за место 0 (команды вводятся в консоли)""";
 
         long seed = 42;
@@ -199,6 +262,7 @@ public final class ConsoleApp {
         String bots = "random";
         String save;
         String load;
+        int simulate;
         boolean human;
         boolean help;
         /** Ключи, которые указал пользователь (нужно, чтобы отказать в тех, что не сочетаются с --load). */
@@ -217,9 +281,17 @@ public final class ConsoleApp {
                     case "--bots" -> o.bots = kind(args, ++i);
                     case "--save" -> o.save = text(args, ++i, "--save");
                     case "--load" -> o.load = text(args, ++i, "--load");
+                    case "--simulate" -> o.simulate = (int) bounded(args, ++i, "--simulate", 1, 1_000_000);
                     case "--human" -> o.human = true;
                     case "--help", "-h" -> o.help = true;
                     default -> throw new IllegalArgumentException("неизвестный ключ: " + args[i]);
+                }
+            }
+            if (o.simulate > 0) {
+                for (String key : List.of("--hands", "--save", "--load", "--human")) {
+                    if (o.given.contains(key)) {
+                        throw new IllegalArgumentException(key + " нельзя указывать вместе с --simulate");
+                    }
                 }
             }
             if (o.load != null) {
