@@ -71,6 +71,35 @@ public final class PokerJson {
     }
 
     /**
+     * Записывает любой объект модели в JSON с отступами (для файлов, которые читает человек).
+     *
+     * @param value значение
+     * @return JSON с отступами
+     * @throws JsonFormatException если значение записать нельзя
+     */
+    public static String toPrettyJson(Object value) {
+        Objects.requireNonNull(value, "value");
+        try {
+            return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new JsonFormatException("Не удалось записать JSON: " + e.getOriginalMessage(), e);
+        }
+    }
+
+    /**
+     * Читает объект заданного типа (запись из пакета модели или сохранения).
+     *
+     * @param json текст
+     * @param type тип результата
+     * @param <T>  тип результата
+     * @return прочитанное значение
+     * @throws JsonFormatException если текст не разбирается, в нём лишние поля или значение недопустимо
+     */
+    public static <T> T fromJson(String json, Class<T> type) {
+        return read(json, MAPPER.constructType(type));
+    }
+
+    /**
      * Записывает список событий (журнал) в JSON с отступами, чтобы файл можно было читать глазами.
      *
      * @param events события по порядку
@@ -134,6 +163,10 @@ public final class PokerJson {
     }
 
     private static <T> T read(String json, TypeReference<T> type) {
+        return read(json, MAPPER.constructType(type));
+    }
+
+    private static <T> T read(String json, com.fasterxml.jackson.databind.JavaType type) {
         Objects.requireNonNull(json, "json");
         try {
             T value = MAPPER.readValue(json, type);

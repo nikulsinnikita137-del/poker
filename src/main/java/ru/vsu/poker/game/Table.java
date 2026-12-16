@@ -46,6 +46,37 @@ public final class Table {
         this(players, blinds, shuffledDecks(random));
     }
 
+    /**
+     * Восстанавливает стол между раздачами: игроки с их стеками, кнопка и номер последней раздачи.
+     * Следующая раздача получит номер {@code handNumber + 1}, а кнопка перейдёт к следующему игроку с фишками,
+     * как если бы партию не прерывали.
+     *
+     * @param players    игроки; место каждого должно совпадать с его индексом в списке
+     * @param blinds     размеры блайндов
+     * @param random     источник случайности для колод
+     * @param button     место кнопки в последней раздаче (-1, если раздач не было)
+     * @param handNumber номер последней сыгранной раздачи (0, если раздач не было)
+     * @return стол, на котором раздача не идёт
+     * @throws IllegalArgumentException если кнопка или номер раздачи не согласованы
+     */
+    public static Table resume(List<Player> players, Blinds blinds, Random random, int button, int handNumber) {
+        if (handNumber < 0) {
+            throw new IllegalArgumentException("Номер раздачи не может быть отрицательным: " + handNumber);
+        }
+        if (button < -1 || button >= players.size()) {
+            throw new IllegalArgumentException("Кнопка должна быть на месте от -1 до " + (players.size() - 1)
+                    + ": " + button);
+        }
+        if ((handNumber == 0) != (button == -1)) {
+            throw new IllegalArgumentException("Кнопка (" + button + ") не согласована с номером раздачи ("
+                    + handNumber + "): до первой раздачи кнопки нет");
+        }
+        Table table = new Table(players, blinds, random);
+        table.button = button;
+        table.handNumber = handNumber;
+        return table;
+    }
+
     private static Supplier<Deck> shuffledDecks(Random random) {
         Objects.requireNonNull(random, "random");
         return () -> new Deck(random);
