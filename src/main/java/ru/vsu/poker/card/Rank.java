@@ -11,7 +11,11 @@ public enum Rank {
         this.symbol = symbol;
     }
 
-    /** @return однобуквенное обозначение достоинства (2-9, T, J, Q, K, A) */
+    /**
+     * Однобуквенное обозначение достоинства (2-9, T, J, Q, K, A).
+     *
+     * @return однобуквенное обозначение достоинства (2-9, T, J, Q, K, A)
+     */
     public char symbol() {
         return symbol;
     }

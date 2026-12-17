@@ -51,12 +51,18 @@ public final class BettingRound {
         return p.isInHand() && !p.isFolded() && p.stack() > 0;
     }
 
-    /** @return true, если торговаться в этом круге больше не нужно */
+    /**
+     * Проверяет условие: торговаться в этом круге больше не нужно.
+     *
+     * @return true, если торговаться в этом круге больше не нужно
+     */
     public boolean isComplete() {
         return pending.isEmpty();
     }
 
     /**
+     * Игрок, чей сейчас ход.
+     *
      * @return игрок, чей сейчас ход
      * @throws IllegalStateException если круг закончен
      */
@@ -67,12 +73,18 @@ public final class BettingRound {
         return order.get(pointer);
     }
 
-    /** @return ставка, которую нужно уравнять */
+    /**
+     * Ставка, которую нужно уравнять.
+     *
+     * @return ставка, которую нужно уравнять
+     */
     public int currentBet() {
         return currentBet;
     }
 
     /**
+     * Сколько фишек игроку нужно доплатить до текущей ставки (может превышать его стек).
+     *
      * @param player игрок
      * @return сколько фишек игроку нужно доплатить до текущей ставки (может превышать его стек)
      */
@@ -80,7 +92,11 @@ public final class BettingRound {
         return Math.max(0, currentBet - player.roundBet());
     }
 
-    /** @return минимальный размер ставки, до которого можно повысить («raise to») */
+    /**
+     * Минимальный размер ставки, до которого можно повысить («raise to»).
+     *
+     * @return минимальный размер ставки, до которого можно повысить («raise to»)
+     */
     public int minRaiseTo() {
         return currentBet + minRaise;
     }

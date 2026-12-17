@@ -46,12 +46,20 @@ public final class HandLog implements Consumer<GameEvent> {
         newEvents.forEach(this::accept);
     }
 
-    /** @return все события по порядку (только для чтения; список меняется вместе с журналом) */
+    /**
+     * Все события по порядку (только для чтения; список меняется вместе с журналом).
+     *
+     * @return все события по порядку (только для чтения; список меняется вместе с журналом)
+     */
     public List<GameEvent> events() {
         return Collections.unmodifiableList(events);
     }
 
-    /** @return сколько событий записано */
+    /**
+     * Сколько событий записано.
+     *
+     * @return сколько событий записано
+     */
     public int size() {
         return events.size();
     }
@@ -85,7 +93,11 @@ public final class HandLog implements Consumer<GameEvent> {
         return List.copyOf(events.subList(start, end));
     }
 
-    /** @return сколько раздач начато (по числу событий {@link GameEvent.HandStarted}) */
+    /**
+     * Сколько раздач начато (по числу событий {@link GameEvent.HandStarted}).
+     *
+     * @return сколько раздач начато (по числу событий {@link GameEvent.HandStarted})
+     */
     public int handsStarted() {
         return (int) events.stream().filter(e -> e instanceof GameEvent.HandStarted).count();
     }

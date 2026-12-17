@@ -6,6 +6,9 @@ import java.util.Objects;
 /**
  * Игральная карта. Неизменяема.
  * Естественный порядок — по достоинству, затем по масти (масть нужна только для детерминированности).
+ *
+ * @param rank достоинство
+ * @param suit масть
  */
 public record Card(Rank rank, Suit suit) implements Comparable<Card> {
 

@@ -49,7 +49,11 @@ public final class Deck {
         return cards.remove(0);
     }
 
-    /** @return сколько карт осталось */
+    /**
+     * Сколько карт осталось.
+     *
+     * @return сколько карт осталось
+     */
     public int size() {
         return cards.size();
     }

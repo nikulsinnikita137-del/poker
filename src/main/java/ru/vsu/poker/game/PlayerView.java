@@ -52,17 +52,29 @@ public record PlayerView(int seat, String name, Position position, List<Card> ho
                            boolean folded, boolean allIn) {
     }
 
-    /** @return true, если уравнивать нечего и можно сделать check */
+    /**
+     * Проверяет условие: уравнивать нечего и можно сделать check.
+     *
+     * @return true, если уравнивать нечего и можно сделать check
+     */
     public boolean canCheck() {
         return amountToCall == 0;
     }
 
-    /** @return true, если фишек хватает хотя бы на минимальное повышение (правило короткого all-in не учитывается) */
+    /**
+     * Проверяет условие: фишек хватает хотя бы на минимальное повышение (правило короткого all-in не учитывается).
+     *
+     * @return true, если фишек хватает хотя бы на минимальное повышение (правило короткого all-in не учитывается)
+     */
     public boolean canRaise() {
         return minRaiseTo - roundBet <= stack;
     }
 
-    /** @return сколько соперников ещё не сбросили карты */
+    /**
+     * Сколько соперников ещё не сбросили карты.
+     *
+     * @return сколько соперников ещё не сбросили карты
+     */
     public int opponentsInGame() {
         return (int) opponents.stream().filter(o -> !o.folded()).count();
     }

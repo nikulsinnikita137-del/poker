@@ -51,12 +51,20 @@ public final class CountingRandom extends Random {
         return super.next(bits);
     }
 
-    /** @return зерно, с которого начат генератор */
+    /**
+     * Зерно, с которого начат генератор.
+     *
+     * @return зерно, с которого начат генератор
+     */
     public long seed() {
         return seed;
     }
 
-    /** @return сколько шагов генератор уже сделал */
+    /**
+     * Сколько шагов генератор уже сделал.
+     *
+     * @return сколько шагов генератор уже сделал
+     */
     public long draws() {
         return draws;
     }

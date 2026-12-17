@@ -10,7 +10,11 @@ public enum Suit {
         this.symbol = symbol;
     }
 
-    /** @return однобуквенное обозначение масти (c, d, h, s) */
+    /**
+     * Однобуквенное обозначение масти (c, d, h, s).
+     *
+     * @return однобуквенное обозначение масти (c, d, h, s)
+     */
     public char symbol() {
         return symbol;
     }

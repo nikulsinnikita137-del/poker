@@ -17,6 +17,8 @@ public final class EventFormatter {
     private final Set<Integer> visibleHoleCardSeats;
 
     /**
+     * Создаёт объект.
+     *
      * @param players              игроки стола (индекс равен месту)
      * @param visibleHoleCardSeats места, чьи карманные карты показываются при раздаче;
      *                             остальным пишется «закрытые карты» (на вскрытии карты видны всем)

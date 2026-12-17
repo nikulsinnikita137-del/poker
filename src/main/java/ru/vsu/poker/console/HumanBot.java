@@ -17,6 +17,8 @@ public final class HumanBot implements Bot {
     private final PrintStream out;
 
     /**
+     * Создаёт объект.
+     *
      * @param in  откуда читать команды
      * @param out куда выводить подсказки
      */

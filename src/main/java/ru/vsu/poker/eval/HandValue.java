@@ -8,6 +8,9 @@ import ru.vsu.poker.card.Rank;
  * Сила пятикарточной комбинации: категория и список достоинств для разрешения ничьих.
  * Достоинства идут в порядке значимости (например, для фулл-хауса: тройка, затем пара).
  * Две руки равны по силе, если совпадают категория и все достоинства — масти не важны.
+ *
+ * @param category    категория комбинации
+ * @param tiebreakers достоинства для разрешения ничьих, от самого значимого
  */
 public record HandValue(HandCategory category, List<Rank> tiebreakers) implements Comparable<HandValue> {
 

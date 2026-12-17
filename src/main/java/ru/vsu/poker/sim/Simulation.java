@@ -31,6 +31,8 @@ public final class Simulation {
     private final long baseSeed;
 
     /**
+     * Создаёт объект.
+     *
      * @param strategies    стратегии: по одной на место, от 2 до 10, названия различны
      * @param blinds        размеры блайндов
      * @param startingStack стек каждого игрока в начале каждой раздачи (положительный)

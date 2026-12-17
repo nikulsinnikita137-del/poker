@@ -12,6 +12,8 @@ public final class RandomBot implements Bot {
     private final Random random;
 
     /**
+     * Создаёт объект.
+     *
      * @param random общий генератор случайных чисел партии
      */
     public RandomBot(Random random) {

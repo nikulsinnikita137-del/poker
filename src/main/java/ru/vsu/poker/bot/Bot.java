@@ -22,7 +22,11 @@ public interface Bot {
     default void rejected(String reason) {
     }
 
-    /** @return true, если за ботом сидит человек: ему можно ошибаться сколько угодно раз */
+    /**
+     * Проверяет условие: за ботом сидит человек: ему можно ошибаться сколько угодно раз.
+     *
+     * @return true, если за ботом сидит человек: ему можно ошибаться сколько угодно раз
+     */
     default boolean isInteractive() {
         return false;
     }

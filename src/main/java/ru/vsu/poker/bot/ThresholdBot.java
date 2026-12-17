@@ -22,6 +22,8 @@ public final class ThresholdBot implements Bot {
     private boolean raiseRejected;
 
     /**
+     * Создаёт объект.
+     *
      * @param entryThreshold порог входа в банк, от 0 до 1: с более слабой рукой бот не платит
      * @param raiseThreshold порог повышения: не меньше порога входа (значение больше 1 — бот не повышает никогда)
      * @throws IllegalArgumentException если пороги вне допустимых границ
@@ -38,27 +40,47 @@ public final class ThresholdBot implements Bot {
         this.raiseThreshold = raiseThreshold;
     }
 
-    /** @return осторожный бот: входит в банк только с хорошей рукой, повышает редко */
+    /**
+     * Осторожный бот: входит в банк только с хорошей рукой, повышает редко.
+     *
+     * @return осторожный бот: входит в банк только с хорошей рукой, повышает редко
+     */
     public static ThresholdBot tight() {
         return new ThresholdBot(0.40, 0.65);
     }
 
-    /** @return бот, который входит в банк почти с любой рукой, а повышает только с сильной */
+    /**
+     * Бот, который входит в банк почти с любой рукой, а повышает только с сильной.
+     *
+     * @return бот, который входит в банк почти с любой рукой, а повышает только с сильной
+     */
     public static ThresholdBot loose() {
         return new ThresholdBot(0.15, 0.70);
     }
 
-    /** @return бот средней разборчивости, который повышает уже с рукой выше среднего */
+    /**
+     * Бот средней разборчивости, который повышает уже с рукой выше среднего.
+     *
+     * @return бот средней разборчивости, который повышает уже с рукой выше среднего
+     */
     public static ThresholdBot aggressive() {
         return new ThresholdBot(0.25, 0.45);
     }
 
-    /** @return порог входа в банк */
+    /**
+     * Порог входа в банк.
+     *
+     * @return порог входа в банк
+     */
     public double entryThreshold() {
         return entryThreshold;
     }
 
-    /** @return порог повышения */
+    /**
+     * Порог повышения.
+     *
+     * @return порог повышения
+     */
     public double raiseThreshold() {
         return raiseThreshold;
     }

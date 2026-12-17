@@ -4,6 +4,8 @@ package ru.vsu.poker.json;
 public final class JsonFormatException extends RuntimeException {
 
     /**
+     * Создаёт объект.
+     *
      * @param message описание проблемы
      * @param cause   исходная ошибка Jackson
      */

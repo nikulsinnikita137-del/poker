@@ -19,7 +19,11 @@ public enum HandCategory {
         this.title = title;
     }
 
-    /** @return название комбинации по-русски */
+    /**
+     * Название комбинации по-русски.
+     *
+     * @return название комбинации по-русски
+     */
     public String title() {
         return title;
     }

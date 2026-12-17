@@ -228,14 +228,22 @@ public final class Table {
         return events;
     }
 
-    /** @return игроки раздачи в порядке хода: список от кнопки, повёрнутый так, что первым стоит {@code index}-й */
+    /**
+     * Игроки раздачи в порядке хода: список от кнопки, повёрнутый так, что первым стоит {@code index}-й.
+     *
+     * @return игроки раздачи в порядке хода: список от кнопки, повёрнутый так, что первым стоит {@code index}-й
+     */
     private List<Player> orderFrom(int index) {
         List<Player> order = new ArrayList<>(inHandFromButton);
         Collections.rotate(order, -index);
         return order;
     }
 
-    /** @return сколько игроков раздачи ещё не сбросили карты */
+    /**
+     * Сколько игроков раздачи ещё не сбросили карты.
+     *
+     * @return сколько игроков раздачи ещё не сбросили карты
+     */
     private int liveCount() {
         return (int) inHandFromButton.stream().filter(p -> !p.isFolded()).count();
     }
@@ -297,17 +305,27 @@ public final class Table {
                 round.amountToCall(player), round.minRaiseTo(), pot(), blinds.bigBlind(), opponents);
     }
 
-    /** @return игроки (только для чтения), индекс равен месту */
+    /**
+     * Игроки (только для чтения), индекс равен месту.
+     *
+     * @return игроки (только для чтения), индекс равен месту
+     */
     public List<Player> players() {
         return players;
     }
 
-    /** @return игроки текущей раздачи, начиная с кнопки по часовой стрелке */
+    /**
+     * Игроки текущей раздачи, начиная с кнопки по часовой стрелке.
+     *
+     * @return игроки текущей раздачи, начиная с кнопки по часовой стрелке
+     */
     public List<Player> playersInHandFromButton() {
         return Collections.unmodifiableList(inHandFromButton);
     }
 
     /**
+     * Игрок, чей сейчас ход.
+     *
      * @return игрок, чей сейчас ход
      * @throws IllegalStateException если раздача не идёт
      */
@@ -317,6 +335,8 @@ public final class Table {
     }
 
     /**
+     * Сколько фишек ему нужно доплатить, чтобы уравнять ставку круга.
+     *
      * @param player игрок
      * @return сколько фишек ему нужно доплатить, чтобы уравнять ставку круга
      * @throws IllegalStateException если раздача не идёт
@@ -327,6 +347,8 @@ public final class Table {
     }
 
     /**
+     * Минимальный размер ставки, до которого сейчас можно повысить.
+     *
      * @return минимальный размер ставки, до которого сейчас можно повысить
      * @throws IllegalStateException если раздача не идёт
      */
@@ -336,6 +358,8 @@ public final class Table {
     }
 
     /**
+     * Ставка, которую нужно уравнять в текущем круге.
+     *
      * @return ставка, которую нужно уравнять в текущем круге
      * @throws IllegalStateException если раздача не идёт
      */
@@ -344,37 +368,65 @@ public final class Table {
         return round.currentBet();
     }
 
-    /** @return текущая фаза раздачи или null, если раздача ещё не начиналась */
+    /**
+     * Текущая фаза раздачи или null, если раздача ещё не начиналась.
+     *
+     * @return текущая фаза раздачи или null, если раздача ещё не начиналась
+     */
     public HandPhase phase() {
         return phase;
     }
 
-    /** @return true, если раздача закончена: вскрытие прошло и банки выданы */
+    /**
+     * Проверяет условие: раздача закончена: вскрытие прошло и банки выданы.
+     *
+     * @return true, если раздача закончена: вскрытие прошло и банки выданы
+     */
     public boolean isHandOver() {
         return phase instanceof ShowdownPhase;
     }
 
-    /** @return общие карты на столе (0, 3, 4 или 5) */
+    /**
+     * Общие карты на столе (0, 3, 4 или 5).
+     *
+     * @return общие карты на столе (0, 3, 4 или 5)
+     */
     public List<Card> community() {
         return Collections.unmodifiableList(community);
     }
 
-    /** @return размеры блайндов */
+    /**
+     * Размеры блайндов.
+     *
+     * @return размеры блайндов
+     */
     public Blinds blinds() {
         return blinds;
     }
 
-    /** @return место кнопки или -1, если раздача ещё не начиналась */
+    /**
+     * Место кнопки или -1, если раздача ещё не начиналась.
+     *
+     * @return место кнопки или -1, если раздача ещё не начиналась
+     */
     public int button() {
         return button;
     }
 
-    /** @return номер текущей раздачи (0 — ещё не начиналась) */
+    /**
+     * Номер текущей раздачи (0 — ещё не начиналась).
+     *
+     * @return номер текущей раздачи (0 — ещё не начиналась)
+     */
     public int handNumber() {
         return handNumber;
     }
 
-    /** @return сумма вкладов всех игроков в текущую раздачу (после её окончания банки уже выданы) */
+    /**
+     * Сумма вкладов всех игроков в текущую раздачу (после её окончания банки уже выданы).
+     *
+     * @return сумма вкладов всех игроков в текущую раздачу (после её окончания банки уже выданы)
+     */
     public int pot() {
         return players.stream().mapToInt(Player::contributed).sum();
     }

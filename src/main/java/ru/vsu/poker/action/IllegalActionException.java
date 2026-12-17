@@ -4,6 +4,8 @@ package ru.vsu.poker.action;
 public class IllegalActionException extends RuntimeException {
 
     /**
+     * Создаёт объект.
+     *
      * @param message что именно нарушено
      */
     public IllegalActionException(String message) {

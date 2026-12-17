@@ -22,6 +22,8 @@ public final class GameRunner {
     private final Consumer<GameEvent> listener;
 
     /**
+     * Создаёт объект.
+     *
      * @param table      стол
      * @param botsBySeat по одному боту на каждое место, индекс равен месту
      * @param listener   получает все события партии по порядку

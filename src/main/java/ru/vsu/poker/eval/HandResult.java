@@ -15,7 +15,11 @@ public record HandResult(HandValue value, List<Card> cards) implements Comparabl
         cards = List.copyOf(cards);
     }
 
-    /** @return категория комбинации */
+    /**
+     * Категория комбинации.
+     *
+     * @return категория комбинации
+     */
     public HandCategory category() {
         return value.category();
     }

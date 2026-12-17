@@ -7,10 +7,18 @@ package ru.vsu.poker.phase;
  */
 public interface HandPhase {
 
-    /** @return название фазы для журнала */
+    /**
+     * Название фазы для журнала.
+     *
+     * @return название фазы для журнала
+     */
     String name();
 
-    /** @return сколько общих карт открывается при входе в фазу */
+    /**
+     * Сколько общих карт открывается при входе в фазу.
+     *
+     * @return сколько общих карт открывается при входе в фазу
+     */
     int boardCardsToDeal();
 
     /**
@@ -22,12 +30,18 @@ public interface HandPhase {
     int firstToActIndex(int playersCount);
 
     /**
+     * Следующая фаза.
+     *
      * @return следующая фаза
      * @throws IllegalStateException если фаза последняя
      */
     HandPhase next();
 
-    /** @return true, если в этой фазе идёт торговля */
+    /**
+     * Проверяет условие: в этой фазе идёт торговля.
+     *
+     * @return true, если в этой фазе идёт торговля
+     */
     default boolean isBetting() {
         return true;
     }
