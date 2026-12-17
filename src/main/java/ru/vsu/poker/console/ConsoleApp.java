@@ -28,6 +28,7 @@ import ru.vsu.poker.save.SnapshotStore;
 import ru.vsu.poker.sim.CountingRandom;
 import ru.vsu.poker.sim.GameRunner;
 import ru.vsu.poker.sim.Simulation;
+import ru.vsu.poker.sim.SimulationReport;
 import ru.vsu.poker.sim.Strategy;
 
 /**
@@ -39,6 +40,7 @@ import ru.vsu.poker.sim.Strategy;
  * (какие боты играют, по умолчанию random),
  * {@code --save FILE} (сохранить партию после раздач), {@code --load FILE} (продолжить сохранённую партию),
  * {@code --simulate N} (сыграть N независимых раздач и вывести статистику по стратегиям),
+ * {@code --parallel} (считать эти раздачи параллельно),
  * {@code --human}, {@code --help}.
  */
 public final class ConsoleApp {
@@ -151,7 +153,9 @@ public final class ConsoleApp {
         out.println("Симуляция: " + options.simulate + " раздач, игроков: " + options.players + ", стек: "
                 + options.stack + ", блайнды: " + BLINDS.smallBlind() + "/" + BLINDS.bigBlind()
                 + ", зерно: " + options.seed);
-        ReportFormatter.format(simulation.run(options.simulate)).forEach(out::println);
+        SimulationReport report = options.parallel ? simulation.runParallel(options.simulate)
+                : simulation.run(options.simulate);
+        ReportFormatter.format(report).forEach(out::println);
         return 0;
     }
 
@@ -240,7 +244,7 @@ public final class ConsoleApp {
     /** Разобранные ключи командной строки. */
     private static final class Options {
         static final String USAGE = """
-                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--bots random|threshold] [--save FILE] [--load FILE] [--simulate N] [--human]
+                Использование: ConsoleApp [--seed N] [--hands N] [--players 2..9] [--stack N] [--bots random|threshold] [--save FILE] [--load FILE] [--simulate N [--parallel]] [--human]
                   --seed N      зерно генератора (одно зерно — одна и та же партия), по умолчанию 42
                   --hands N     сколько раздач сыграть, по умолчанию 5
                   --players N   число игроков от 2 до 9, по умолчанию 4
@@ -253,6 +257,7 @@ public final class ConsoleApp {
                   --simulate N  сыграть N независимых раздач и вывести статистику по стратегиям
                                 (доля выигранных банков, средний банк, частота вскрытия); с --hands, --save,
                                 --load и --human не сочетается
+                  --parallel    с --simulate: считать раздачи параллельно (результат тот же, что без ключа)
                   --human       вы играете за место 0 (команды вводятся в консоли)""";
 
         long seed = 42;
@@ -263,6 +268,7 @@ public final class ConsoleApp {
         String save;
         String load;
         int simulate;
+        boolean parallel;
         boolean human;
         boolean help;
         /** Ключи, которые указал пользователь (нужно, чтобы отказать в тех, что не сочетаются с --load). */
@@ -282,10 +288,14 @@ public final class ConsoleApp {
                     case "--save" -> o.save = text(args, ++i, "--save");
                     case "--load" -> o.load = text(args, ++i, "--load");
                     case "--simulate" -> o.simulate = (int) bounded(args, ++i, "--simulate", 1, 1_000_000);
+                    case "--parallel" -> o.parallel = true;
                     case "--human" -> o.human = true;
                     case "--help", "-h" -> o.help = true;
                     default -> throw new IllegalArgumentException("неизвестный ключ: " + args[i]);
                 }
+            }
+            if (o.parallel && o.simulate == 0) {
+                throw new IllegalArgumentException("--parallel работает только вместе с --simulate");
             }
             if (o.simulate > 0) {
                 for (String key : List.of("--hands", "--save", "--load", "--human")) {

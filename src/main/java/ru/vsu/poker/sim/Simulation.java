@@ -95,19 +95,37 @@ public final class Simulation {
     }
 
     /**
-     * Играет раздачи и собирает статистику.
+     * Играет раздачи по очереди в одном потоке и собирает статистику.
      *
      * @param hands сколько раздач сыграть (не меньше одной)
      * @return отчёт
      * @throws IllegalArgumentException если раздач меньше одной
      */
     public SimulationReport run(int hands) {
+        return report(range(hands).mapToObj(this::playHand).toList());
+    }
+
+    /**
+     * То же, что {@link #run(int)}, но раздачи считаются параллельно на всех ядрах (параллельный поток).
+     * Отчёт получается точно такой же: раздачи не зависят друг от друга, а упорядоченный поток собирает
+     * итоги в порядке номеров.
+     *
+     * @param hands сколько раздач сыграть (не меньше одной)
+     * @return отчёт, равный отчёту {@link #run(int)}
+     * @throws IllegalArgumentException если раздач меньше одной
+     */
+    public SimulationReport runParallel(int hands) {
+        return report(range(hands).parallel().mapToObj(this::playHand).toList());
+    }
+
+    private static IntStream range(int hands) {
         if (hands < 1) {
             throw new IllegalArgumentException("Раздач должно быть не меньше одной: " + hands);
         }
-        List<HandOutcome> outcomes = IntStream.range(0, hands)
-                .mapToObj(this::playHand)
-                .toList();
+        return IntStream.range(0, hands);
+    }
+
+    private SimulationReport report(List<HandOutcome> outcomes) {
         return SimulationReport.of(strategies.stream().map(Strategy::name).toList(), outcomes);
     }
 }

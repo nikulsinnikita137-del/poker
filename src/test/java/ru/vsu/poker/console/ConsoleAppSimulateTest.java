@@ -72,4 +72,20 @@ class ConsoleAppSimulateTest {
         Result r = run("--simulate", "20", "--seed", "3");
         assertTrue(r.output.matches("(?s).*Средний банк: \\d+\\.\\d.*"), r.output);
     }
+
+    @Test
+    void parallelKeyGivesTheSameStatisticsAsSequentialRun() {
+        Result sequential = run("--simulate", "300", "--bots", "threshold", "--seed", "4");
+        Result parallel = run("--simulate", "300", "--bots", "threshold", "--seed", "4", "--parallel");
+
+        assertEquals(0, parallel.code);
+        assertEquals(sequential.output, parallel.output);
+    }
+
+    @Test
+    void parallelWithoutSimulateIsRefused() {
+        Result r = run("--parallel");
+        assertEquals(2, r.code);
+        assertTrue(r.output.contains("--parallel работает только вместе с --simulate"));
+    }
 }

@@ -136,4 +136,41 @@ class SimulationTest {
         assertThrows(IllegalArgumentException.class, () -> simulation(1).run(0));
         assertThrows(IllegalArgumentException.class, () -> new Strategy(" ", r -> new CallingStationBot()));
     }
+
+    @Test
+    void parallelRunGivesExactlyTheSameReportAsSequential() {
+        for (long seed : new long[]{1, 2, 3, 42, 2024}) {
+            Simulation s = simulation(seed);
+            assertEquals(s.run(300), s.runParallel(300), "зерно " + seed);
+        }
+    }
+
+    @Test
+    void parallelRunIsRepeatable() {
+        assertEquals(simulation(8).runParallel(500), simulation(8).runParallel(500));
+    }
+
+    @Test
+    void handsPlayedFromManyThreadsEqualHandsPlayedAlone() throws Exception {
+        Simulation s = simulation(21);
+        List<HandOutcome> alone = IntStream.range(0, 200).mapToObj(s::playHand).toList();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            List<java.util.concurrent.Future<HandOutcome>> futures = new java.util.ArrayList<>();
+            for (int i = 199; i >= 0; i--) { // в обратном порядке, чтобы потоки пересекались как попало
+                int index = i;
+                futures.add(pool.submit(() -> s.playHand(index)));
+            }
+            for (int i = 0; i < 200; i++) {
+                assertEquals(alone.get(i), futures.get(199 - i).get(), "раздача " + i);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void parallelRunRejectsZeroHands() {
+        assertThrows(IllegalArgumentException.class, () -> simulation(1).runParallel(0));
+    }
 }
