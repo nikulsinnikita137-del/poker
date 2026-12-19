@@ -126,6 +126,20 @@ mvn test
 Консольное приложение (класс `ru.vsu.poker.console.ConsoleApp`). В IntelliJ IDEA: запустить `main`, ключи задаются в
 **Run → Edit Configurations → Program arguments**. Там библиотеки подключаются сами.
 
+Примеры для IntelliJ IDEA (поле **Program arguments** у конфигурации `ConsoleApp`; `game.json` создаётся в корне проекта):
+
+| Что сделать | Program arguments |
+|---|---|
+| Сыграть и сохранить партию | `--seed 7 --hands 3 --save game.json` |
+| Продолжить сохранённую партию | `--load game.json --hands 2` |
+| Продолжить и сохранить снова | `--load game.json --hands 2 --save game.json` |
+| Симуляция 1000 раздач со статистикой | `--simulate 1000 --bots threshold --players 4` |
+| То же параллельно (результат тот же) | `--simulate 1000 --bots threshold --players 4 --parallel` |
+| Играть самому за место 0 | `--human --players 3` |
+
+При `--load` в начале выводится «Продолжение партии из файла…» и номер следующей раздачи; при `--simulate` журнал раздач
+не печатается, в конце блок «Итоги симуляции».
+
 Из консоли нужны ещё jar-файлы Jackson (они нужны для `--save` и `--load`), поэтому сначала собираем классы и копируем зависимости:
 ```
 mvn compile dependency:copy-dependencies
