@@ -124,11 +124,21 @@ mvn test
 ```
 Документация по публичным классам и методам (javadoc) собирается командой `mvn javadoc:javadoc`, результат — `target/site/apidocs`.
 Консольное приложение (класс `ru.vsu.poker.console.ConsoleApp`). В IntelliJ IDEA: запустить `main`, ключи задаются в
-**Run → Edit Configurations → Program arguments**. Из консоли после `mvn compile`:
+**Run → Edit Configurations → Program arguments**. Там библиотеки подключаются сами.
+
+Из консоли нужны ещё jar-файлы Jackson (они нужны для `--save` и `--load`), поэтому сначала собираем классы и копируем зависимости:
 ```
-java -cp target/classes ru.vsu.poker.console.ConsoleApp --seed 42 --hands 5
-java -cp target/classes ru.vsu.poker.console.ConsoleApp --human --players 3
+mvn compile dependency:copy-dependencies
 ```
+Запуск (в Windows разделитель в classpath `;`, в Linux и macOS `:`):
+```
+java -cp "target/classes;target/dependency/*" ru.vsu.poker.console.ConsoleApp --seed 42 --hands 5
+java -cp "target/classes;target/dependency/*" ru.vsu.poker.console.ConsoleApp --seed 7 --hands 3 --save game.json
+java -cp "target/classes;target/dependency/*" ru.vsu.poker.console.ConsoleApp --load game.json --hands 2
+java -cp "target/classes;target/dependency/*" ru.vsu.poker.console.ConsoleApp --simulate 1000 --bots threshold --parallel
+java -cp "target/classes;target/dependency/*" ru.vsu.poker.console.ConsoleApp --human --players 3
+```
+В PowerShell строку `-Dfile.encoding=UTF-8`, если она нужна для кириллицы, берут в кавычки: `"-Dfile.encoding=UTF-8"`.
 | Ключ | Что делает | По умолчанию |
 |---|---|---|
 | `--seed N` | зерно: одно зерно — одна и та же партия | 42 |
